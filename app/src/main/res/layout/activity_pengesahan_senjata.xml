@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:orientation="vertical"
+    tools:context=".PengesahanSenjataActivity">
+    
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PENGESAHAN &amp; UKURAN SENJATA"
+                android:textColor="#FFD700"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Tab Mode Selection -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleKategoriGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:checkedButton="@id/btnModeUkuran"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeUkuran"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="UKURAN SENJATA (TUNGGAL/GANDA)"
+                    android:textColor="#FFD700"
+                    android:textSize="10sp"
+                    app:strokeColor="#FFD700" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeDeskripsi"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="DESKRIPSI (SOLO KREATIF/GANDA)"
+                    android:textColor="#FFD700"
+                    android:textSize="10sp"
+                    app:strokeColor="#FFD700" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Card Maklumat Pesilat & Kontinjen -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="#1E1E1E"
+                app:cardCornerRadius="8dp"
+                app:strokeColor="#FFD700"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <!-- Nombor Undian & Jantina Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <!-- Label Tulisan Kecil di Luar Kotak -->
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="NOMBOR UNDIAN"
+                                android:textColor="#A0A0A0"
+                                android:textSize="10sp" />
+
+                            <!-- Kotak Input -->
+                            <EditText
+                                android:id="@+id/etNoUndian"
+                                android:layout_width="match_parent"
+                                android:layout_height="40dp"
+                                android:layout_marginTop="4dp"
+                                android:background="#2C2C2C"
+                                android:padding="8dp"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="JANTINA"
+                                android:textColor="#A0A0A0"
+                                android:textSize="10sp" />
+
+                            <com.google.android.material.button.MaterialButtonToggleGroup
+                                android:id="@+id/toggleJantina"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                app:checkedButton="@id/btnPutra"
+                                app:singleSelection="true">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnPutra"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="40dp"
+                                    android:text="PUTRA"
+                                    android:textColor="#FFD700"
+                                    android:textSize="10sp"
+                                    app:strokeColor="#FFD700" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnPutri"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="40dp"
+                                    android:text="PUTRI"
+                                    android:textColor="#FFD700"
+                                    android:textSize="10sp"
+                                    app:strokeColor="#FFD700" />
+                            </com.google.android.material.button.MaterialButtonToggleGroup>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Kontinjen / Pasukan -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="KONTINJEN / PASUKAN"
+                        android:textColor="#A0A0A0"
+                        android:textSize="10sp" />
+
+                    <EditText
+                        android:id="@+id/etKontinjen"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="4dp"
+                        android:background="#2C2C2C"
+                        android:padding="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <!-- Nama Pesilat 1 -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="NAMA PESILAT 1"
+                        android:textColor="#A0A0A0"
+                        android:textSize="10sp" />
+
+                    <EditText
+                        android:id="@+id/etNamaPesilat1"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="4dp"
+                        android:background="#2C2C2C"
+                        android:padding="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <!-- Nama Pesilat 2 -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="NAMA PESILAT 2 (JIKA GANDA)"
+                        android:textColor="#A0A0A0"
+                        android:textSize="10sp" />
+
+                    <EditText
+                        android:id="@+id/etNamaPesilat2"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="4dp"
+                        android:background="#2C2C2C"
+                        android:padding="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CONTAINER 1: Form Ukuran Senjata -->
+            <LinearLayout
+                android:id="@+id/layoutUkuranSenjata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="UKURAN SENJATA STANDARD"
+                    android:textColor="#FFD700"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Golok / Parang Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="GOLOK / PARANG"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etUkuranGolok"
+                        android:layout_width="100dp"
+                        android:layout_height="38dp"
+                        android:background="#2C2C2C"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <CheckBox
+                        android:id="@+id/cbGolokSah"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="SAH"
+                        android:textColor="#FFD700" />
+                </LinearLayout>
+
+                <!-- Rotan Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="ROTAN"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etUkuranRotan"
+                        android:layout_width="100dp"
+                        android:layout_height="38dp"
+                        android:background="#2C2C2C"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+
+                    <CheckBox
+                        android:id="@+id/cbRotanSah"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="SAH"
+                        android:textColor="#FFD700" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- CONTAINER 2: Form Deskripsi & Jumlah Jatuh -->
+            <LinearLayout
+                android:id="@+id/layoutDeskripsiSenjata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DESKRIPSI SENJATA &amp; JATUH"
+                    android:textColor="#FFD700"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="NAMA SENJATA / TOOL"
+                            android:textColor="#A0A0A0"
+                            android:textSize="10sp" />
+
+                        <EditText
+                            android:id="@+id/etNamaSenjataCustom"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="4dp"
+                            android:background="#2C2C2C"
+                            android:padding="8dp"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="100dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="JUMLAH JATUH"
+                            android:textColor="#A0A0A0"
+                            android:textSize="10sp" />
+
+                        <EditText
+                            android:id="@+id/etJumlahJatuh"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="4dp"
+                            android:background="#2C2C2C"
+                            android:gravity="center"
+                            android:inputType="number"
+                            android:padding="8dp"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="SINOPSIS GERAKAN AKHIR"
+                    android:textColor="#A0A0A0"
+                    android:textSize="10sp" />
+
+                <EditText
+                    android:id="@+id/etSinopsis"
+                    android:layout_width="match_parent"
+                    android:layout_height="70dp"
+                    android:layout_marginTop="4dp"
+                    android:background="#2C2C2C"
+                    android:gravity="top"
+                    android:inputType="textMultiLine"
+                    android:padding="8dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Ketua Pasukan -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="NAMA KETUA PASUKAN / TEAM MANAGER"
+                android:textColor="#A0A0A0"
+                android:textSize="10sp" />
+
+            <EditText
+                android:id="@+id/etKetuaPasukan"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="4dp"
+                android:background="#2C2C2C"
+                android:padding="8dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <!-- Save Action Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSimpanPengesahan"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#FFD700"
+                android:text="SIMPAN PENGESAHAN SENJATA"
+                android:textColor="#000000"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:cornerRadius="6dp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Return Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnKembali"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_margin="12dp"
+        android:text="KEMBALI KE MENU PENGESAHAN"
+        android:textColor="#FFD700"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        app:cornerRadius="6dp"
+        app:strokeColor="#FFD700"
+        app:strokeWidth="1dp" />
+
+</LinearLayout>

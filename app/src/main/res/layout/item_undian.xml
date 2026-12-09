@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="#262626"
+    android:padding="10dp"
+    android:layout_marginBottom="6dp">
+
+    <!-- Kotak Nombor Giliran -->
+    <TextView
+        android:id="@+id/tvNoGiliran"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="#FFD700"
+        android:gravity="center"
+        android:text="-"
+        android:textColor="#000000"
+        android:textStyle="bold"
+        android:textSize="14sp" />
+
+    <!-- Nama & Kontijen -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="10dp">
+
+        <TextView
+            android:id="@+id/tvNamaUndian"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="NAMA PESILAT"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvKontijenUndian"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="KONTIJEN"
+            android:textColor="#A0A0A0"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Label Perlawanan -->
+    <TextView
+        android:id="@+id/tvInfoPerlawanan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="BELUM UNDI"
+        android:textColor="#00FF66"
+        android:textStyle="bold"
+        android:textSize="11sp" />
+
+</LinearLayout>

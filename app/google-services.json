@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "268302488296",
+    "project_id": "newscoringsystem",
+    "storage_bucket": "newscoringsystem.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:268302488296:android:b0ffa77145df341c5baf5d",
+        "android_client_info": {
+          "package_name": "com.example.newscoringsystem"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDK7Dp3lpuxo8Rbkui19YN0m1ZGPv4zD2E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
