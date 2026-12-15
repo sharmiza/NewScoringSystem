@@ -38,6 +38,7 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
     // Center Control Buttons
     private MaterialButton btnSelesaiCariJuara, btnPengesahanJatuhan, btnPengesahanPelanggaran, btnResetArena;
 
+    private DatabaseReference mRootRef;
     private DatabaseReference mMatchRef;
 
     private int redJatuhanCount = 0;
@@ -45,15 +46,26 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
     private int redTidakSahCount = 0;
     private int blueTidakSahCount = 0;
 
+    private TextView tvNamaMerah, tvNamaBiru, tvKontijenMerah, tvKontijenBiru, tvNoPartai, tvArenaDewan;
+    private String currentMatchId = "";
+    private String currentArena = "ARENA A";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tandingdewanjuri);
 
-        // Sambung ke nod utama "match_semasa" (sama dengan Juri, Timer, DisplayScore & Ketua Pertandingan)
-        mMatchRef = FirebaseDatabase
+        String arenaDariIntent = getIntent().getStringExtra("EXTRA_ARENA");
+        if (arenaDariIntent != null && !arenaDariIntent.trim().isEmpty()) {
+            currentArena = arenaDariIntent.trim();
+        }
+
+        mRootRef = FirebaseDatabase
                 .getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/")
-                .getReference("match_semasa");
+                .getReference();
+
+        // Sambung ke nod arena dinamik (contoh: arenas/ARENA A, arenas/ARENA B, arenas/ARENA C)
+        mMatchRef = mRootRef.child("arenas").child(currentArena);
 
         bindViews();
         setupListeners();
@@ -104,6 +116,18 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
         btnPengesahanJatuhan = findViewById(R.id.btnPengesahanJatuhan);
         btnPengesahanPelanggaran = findViewById(R.id.btnPengesahanPelanggaran);
         btnResetArena = findViewById(R.id.btnResetArena);
+
+        // Maklumat Perlawanan / Atlet / Kontijen / Giliran / Arena (jika wujud dalam layout)
+        tvNamaMerah = findViewById(R.id.tvNamaMerah);
+        tvNamaBiru = findViewById(R.id.tvNamaBiru);
+        tvKontijenMerah = findViewById(R.id.tvKontinjenMerah);
+        tvKontijenBiru = findViewById(R.id.tvKontingenBiru);
+        tvNoPartai = findViewById(R.id.tvNoPerlawanan);
+        tvArenaDewan = findViewById(R.id.tvArenaBadge);
+
+        if (tvArenaDewan != null) {
+            tvArenaDewan.setText(currentArena);
+        }
     }
 
     private void setupListeners() {
@@ -226,8 +250,8 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
         btnSelesaiCariJuara.setOnClickListener(v -> {
             int skorMerah = Integer.parseInt(tvSkorMerah.getText().toString());
             int skorBiru = Integer.parseInt(tvSkorBiru.getText().toString());
-            String namaMerah = ((TextView) findViewById(R.id.tvNamaMerah)).getText().toString();
-            String namaBiru = ((TextView) findViewById(R.id.tvNamaBiru)).getText().toString();
+            String namaMerah = tvNamaMerah != null ? tvNamaMerah.getText().toString() : "";
+            String namaBiru = tvNamaBiru != null ? tvNamaBiru.getText().toString() : "";
 
             TandingPenentuWinnerActivity dialog = TandingPenentuWinnerActivity.newInstance(
                     skorMerah, skorBiru, namaMerah, namaBiru
@@ -262,10 +286,29 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
                 .setMessage("Sahkan diskualifikasi untuk " + corner + "? Pemenang ialah " + pemenang + ".")
                 .setPositiveButton("Sahkan", (d, w) -> {
                     hantarLogDewan(corner, "/P3 (DISKU)", 0, true);
-                    mMatchRef.child("matchStatus").setValue("DISKUALIFIKASI - PEMENANG: " + pemenang);
+                    tandakanPerlawananTamat(pemenang);
                 })
                 .setNegativeButton("Batal", null)
                 .show();
+    }
+
+    /**
+     * Dipanggil apabila pemenang rasmi diumumkan supaya perlawanan semasa
+     * masuk ke Kotak Perlawanan Tamat secara automatik.
+     */
+    public void umumPemenangDanTamat(String pemenang) {
+        tandakanPerlawananTamat(pemenang);
+    }
+
+    private void tandakanPerlawananTamat(String pemenang) {
+        mMatchRef.child("matchStatus").setValue("TAMAT - PEMENANG: " + pemenang);
+        mMatchRef.child("status").setValue("IDLE");
+        mMatchRef.child("keputusan_rasmi").child("pemenang").setValue(pemenang);
+
+        if (currentMatchId != null && !currentMatchId.isEmpty()) {
+            mRootRef.child("matches").child(currentMatchId).child("status").setValue("COMPLETED");
+            mRootRef.child("matches").child(currentMatchId).child("winner").setValue(pemenang);
+        }
     }
 
     private void resetSemuaDataArena() {
@@ -317,8 +360,43 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
         });
     }
 
-    // Pantau perubahan masa nyata dari Juri & Penjaga Masa
+    // Pantau perubahan masa nyata dari Pengurusan Arena, Juri & Penjaga Masa
     private void listenToMatchUpdates() {
+        // 0. Maklumat Perlawanan (Nama, Kontijen, Nombor Giliran, Sudut) yang dihantar ke arena
+        mMatchRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                String matchId = snapshot.child("matchId").getValue(String.class);
+                String matchNo = snapshot.child("matchNumber").getValue(String.class);
+                String redName = snapshot.child("redName").getValue(String.class);
+                String redContingent = snapshot.child("redContingent").getValue(String.class);
+                String blueName = snapshot.child("blueName").getValue(String.class);
+                String blueContingent = snapshot.child("blueContingent").getValue(String.class);
+
+                if (matchId != null && !matchId.isEmpty()) {
+                    currentMatchId = matchId;
+                }
+                if (redName != null && tvNamaMerah != null) {
+                    tvNamaMerah.setText(redName);
+                }
+                if (blueName != null && tvNamaBiru != null) {
+                    tvNamaBiru.setText(blueName);
+                }
+                if (redContingent != null && tvKontijenMerah != null) {
+                    tvKontijenMerah.setText(redContingent);
+                }
+                if (blueContingent != null && tvKontijenBiru != null) {
+                    tvKontijenBiru.setText(blueContingent);
+                }
+                if (matchNo != null && tvNoPartai != null) {
+                    tvNoPartai.setText("NO. " + matchNo);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+
         // 1. Skor Merah & Biru
         mMatchRef.child("scoreboard").addValueEventListener(new ValueEventListener() {
             @Override

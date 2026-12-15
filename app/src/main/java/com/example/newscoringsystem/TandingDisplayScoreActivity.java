@@ -26,6 +26,11 @@ public class TandingDisplayScoreActivity extends AppCompatActivity {
     // Judge Vote Status Indicators
     private TextView tvRedJ1, tvRedJ2, tvRedJ3, tvBlueJ1, tvBlueJ2, tvBlueJ3;
 
+    // [BARU DITAMBAH] Maklumat Perlawanan / Atlet / Kontijen / Giliran / Arena
+    private TextView tvRedNameDisplay, tvBlueNameDisplay, tvRedContingentDisplay, tvBlueContingentDisplay, tvMatchInfo, tvArenaDisplay;
+    private String selectedArena = "ARENA A";
+    private DatabaseReference mRootRef;
+
     // Rujukan Firebase Realtime Database
     private DatabaseReference mMatchRef;
 
@@ -37,7 +42,14 @@ public class TandingDisplayScoreActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tandingdisplayscore);
 
-        mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("match_semasa");
+        // [BARU DITAMBAH] Ambil arena yang dipilih jika dihantar melalui Intent
+        String arenaDariIntent = getIntent().getStringExtra("EXTRA_ARENA");
+        if (arenaDariIntent != null && !arenaDariIntent.trim().isEmpty()) {
+            selectedArena = arenaDariIntent.trim();
+        }
+
+        mRootRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference();
+        mMatchRef = mRootRef.child("arenas").child(selectedArena);
 
         // Bind Views (KEKAL SAMA)
         tvRedScore = findViewById(R.id.tvRedScore);
@@ -56,6 +68,18 @@ public class TandingDisplayScoreActivity extends AppCompatActivity {
         tvBlueJ1 = findViewById(R.id.tvBlueJ1);
         tvBlueJ2 = findViewById(R.id.tvBlueJ2);
         tvBlueJ3 = findViewById(R.id.tvBlueJ3);
+
+        // [BARU DITAMBAH] Bind Views maklumat perlawanan (laraskan ID jika berbeza dalam activity_tandingdisplayscore.xml)
+        tvRedNameDisplay = findViewById(R.id.tvRedFighterName);
+        tvBlueNameDisplay = findViewById(R.id.tvBlueFighterName);
+        tvRedContingentDisplay = findViewById(R.id.tvRedContingent);
+        tvBlueContingentDisplay = findViewById(R.id.tvBlueContingent);
+        tvMatchInfo = findViewById(R.id.tvMatchInfo);
+        // tvArenaDisplay = findViewById(R.id.tvArenaDisplay);
+
+        if (tvArenaDisplay != null) {
+            tvArenaDisplay.setText(selectedArena);
+        }
 
         // Start listening to score updates
         initScoreDataListener();
@@ -167,7 +191,7 @@ public class TandingDisplayScoreActivity extends AppCompatActivity {
             @Override public void onCancelled(@NonNull DatabaseError error) {}
         });
 
-        // 4. PANTAU STATUS & ROUND AKTIF DARI PENJAGA MASA
+        // 4. PANTAU STATUS, ROUND AKTIF & MAKLUMAT PERLAWANAN YANG DIHANTAR KE ARENA
         mMatchRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -178,6 +202,29 @@ public class TandingDisplayScoreActivity extends AppCompatActivity {
                 String st = (status != null) ? status : "SEDIA";
 
                 tvMatchStatus.setText("ROUND " + r + " • " + st);
+
+                // [BARU DITAMBAH] Kemas kini nama, kontijen, dan nombor giliran sudut merah/biru
+                String matchNo = snapshot.child("matchNumber").getValue(String.class);
+                String redName = snapshot.child("redName").getValue(String.class);
+                String redContingent = snapshot.child("redContingent").getValue(String.class);
+                String blueName = snapshot.child("blueName").getValue(String.class);
+                String blueContingent = snapshot.child("blueContingent").getValue(String.class);
+
+                if (matchNo != null && tvMatchInfo != null) {
+                    tvMatchInfo.setText("NO. " + matchNo);
+                }
+                if (redName != null && tvRedNameDisplay != null) {
+                    tvRedNameDisplay.setText(redName);
+                }
+                if (redContingent != null && tvRedContingentDisplay != null) {
+                    tvRedContingentDisplay.setText(redContingent);
+                }
+                if (blueName != null && tvBlueNameDisplay != null) {
+                    tvBlueNameDisplay.setText(blueName);
+                }
+                if (blueContingent != null && tvBlueContingentDisplay != null) {
+                    tvBlueContingentDisplay.setText(blueContingent);
+                }
             }
 
             @Override

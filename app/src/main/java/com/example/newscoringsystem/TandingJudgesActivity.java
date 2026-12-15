@@ -26,6 +26,12 @@ public class TandingJudgesActivity extends AppCompatActivity {
     private TextView tvScoreStatus;
     private CardView btnRedPunch, btnRedKick, btnBluePunch, btnBlueKick;
 
+    // [BARU DITAMBAH] Maklumat Perlawanan / Atlet / Kontijen / Giliran / Arena
+    private TextView tvRedFighterName, tvBlueFighterName, tvRedContingent, tvBlueContingent, tvMatchNumber, tvArenaBadge;
+    private String selectedArena = "ARENA A";
+    private DatabaseReference mRootRef;
+    private ValueEventListener matchInfoListener;
+
     private int totalJudgesInPanel = 3;
     private DatabaseReference mMatchRef;
     private String currentJudgeId = "J1";
@@ -44,6 +50,12 @@ public class TandingJudgesActivity extends AppCompatActivity {
             currentJudgeId = getIntent().getStringExtra("JUDGE_ID");
         }
 
+        // [BARU DITAMBAH] Ambil arena yang dipilih jika dihantar melalui Intent
+        String arenaDariIntent = getIntent().getStringExtra("EXTRA_ARENA");
+        if (arenaDariIntent != null && !arenaDariIntent.trim().isEmpty()) {
+            selectedArena = arenaDariIntent.trim();
+        }
+
         TextView tvBadgeJuri = findViewById(R.id.tvBadgeJuri);
         TextView tvTajukPanelJuri = findViewById(R.id.tvTajukPanelJuri);
 
@@ -51,9 +63,10 @@ public class TandingJudgesActivity extends AppCompatActivity {
         tvBadgeJuri.setText(currentJudgeId);
         tvTajukPanelJuri.setText("PANEL PENILAIAN JURI " + nomborJuri + " — TANDING");
 
-        mMatchRef = FirebaseDatabase
+        mRootRef = FirebaseDatabase
                 .getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/")
-                .getReference("match_semasa");
+                .getReference();
+        mMatchRef = mRootRef.child("arenas").child(selectedArena);
 
         tvScoreStatus = findViewById(R.id.tvScoreStatus);
         btnRedPunch = findViewById(R.id.btnRedPunch);
@@ -61,13 +74,61 @@ public class TandingJudgesActivity extends AppCompatActivity {
         btnBluePunch = findViewById(R.id.btnBluePunch);
         btnBlueKick = findViewById(R.id.btnBlueKick);
 
+        // [BARU DITAMBAH] Bind Views maklumat perlawanan (laraskan ID jika berbeza dalam activity_tandingjudges.xml)
+        //tvRedFighterName = findViewById(R.id.tvRedFighterName);
+        //tvBlueFighterName = findViewById(R.id.tvBlueFighterName);
+        //tvRedContingent = findViewById(R.id.tvRedContingent);
+        //tvBlueContingent = findViewById(R.id.tvBlueContingent);
+        //tvMatchNumber = findViewById(R.id.tvMatchNumber);
+       // tvArenaBadge = findViewById(R.id.tvArenaBadge);
+
+        if (tvArenaBadge != null) {
+            tvArenaBadge.setText(selectedArena);
+        }
+
         btnRedPunch.setOnClickListener(v -> submitScore("RED", 1, "PUKULAN"));
         btnRedKick.setOnClickListener(v -> submitScore("RED", 2, "TENDANGAN"));
         btnBluePunch.setOnClickListener(v -> submitScore("BLUE", 1, "PUKULAN"));
         btnBlueKick.setOnClickListener(v -> submitScore("BLUE", 2, "TENDANGAN"));
 
+        listenToMatchInfo();
         listenToPanelConfig();
         listenToPanelVotes();
+    }
+
+    // [BARU DITAMBAH] Terima data nama, kontijen, dan nombor giliran apabila dihantar ke arena
+    private void listenToMatchInfo() {
+        matchInfoListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) return;
+
+                String matchNo = snapshot.child("matchNumber").getValue(String.class);
+                String redName = snapshot.child("redName").getValue(String.class);
+                String redContingent = snapshot.child("redContingent").getValue(String.class);
+                String blueName = snapshot.child("blueName").getValue(String.class);
+                String blueContingent = snapshot.child("blueContingent").getValue(String.class);
+
+                if (matchNo != null && tvMatchNumber != null) {
+                    tvMatchNumber.setText("NO. PERLAWANAN: " + matchNo);
+                }
+                if (redName != null && tvRedFighterName != null) {
+                    tvRedFighterName.setText(redName);
+                }
+                if (redContingent != null && tvRedContingent != null) {
+                    tvRedContingent.setText(redContingent);
+                }
+                if (blueName != null && tvBlueFighterName != null) {
+                    tvBlueFighterName.setText(blueName);
+                }
+                if (blueContingent != null && tvBlueContingent != null) {
+                    tvBlueContingent.setText(blueContingent);
+                }
+            }
+
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
+        };
+        mMatchRef.addValueEventListener(matchInfoListener);
     }
 
     private void submitScore(String fighterColor, int points, String scoreType) {
@@ -243,6 +304,9 @@ public class TandingJudgesActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (mMatchRef != null) {
+            if (matchInfoListener != null) {
+                mMatchRef.removeEventListener(matchInfoListener);
+            }
             if (votesListener != null) {
                 mMatchRef.child("votes").removeEventListener(votesListener);
             }
