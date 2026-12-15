@@ -46,7 +46,7 @@ public class TandingArenaActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tanding_arena);
 
-        dbRef = FirebaseDatabase.getInstance().getReference();
+        dbRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference();
 
         initViews();
         setupRecyclerViews();
@@ -122,7 +122,7 @@ public class TandingArenaActivity extends AppCompatActivity {
      */
     private void loadMatchesForArena(String arenaName) {
         if (matchesListener != null) {
-            dbRef.child("matches").removeEventListener(matchesListener);
+            dbRef.child("jadual_tanding").removeEventListener(matchesListener);
         }
 
         matchesListener = new ValueEventListener() {
@@ -133,7 +133,37 @@ public class TandingArenaActivity extends AppCompatActivity {
                 completedList.clear();
 
                 for (DataSnapshot data : snapshot.getChildren()) {
-                    ModelMatch match = data.getValue(ModelMatch.class);
+
+                    ModelMatch match = new ModelMatch();
+
+                    match.setMatchId(data.getKey());
+
+                    match.setMatchNumber(
+                            String.valueOf(data.child("noPerlawanan").getValue())
+                    );
+
+                    match.setCategory(
+                            data.child("kelas").getValue(String.class) + " " +
+                                    data.child("jantina").getValue(String.class) + " " +
+                                    data.child("kategori").getValue(String.class)
+                    );
+
+                    match.setArena(data.child("arena").getValue(String.class));
+
+                    match.setRedName(data.child("namaMerah").getValue(String.class));
+
+                    match.setRedContingent(data.child("kontingenMerah").getValue(String.class));
+
+                    match.setBlueName(data.child("namaBiru").getValue(String.class));
+
+                    match.setBlueContingent(data.child("kontingenBiru").getValue(String.class));
+
+                    String status = data.child("status").getValue(String.class);
+
+                    match.setStatus(status != null ? status : "QUEUED");
+
+                    match.setWinner(data.child("winner").getValue(String.class));
+
                     if (match != null && arenaName.equalsIgnoreCase(match.getArena())) {
                         switch (match.getStatus()) {
                             case "QUEUED":
@@ -167,7 +197,7 @@ public class TandingArenaActivity extends AppCompatActivity {
             }
         };
 
-        dbRef.child("matches").addValueEventListener(matchesListener);
+        dbRef.child("jadual_tanding").addValueEventListener(matchesListener);
     }
 
     /**
@@ -202,7 +232,7 @@ public class TandingArenaActivity extends AppCompatActivity {
         }
 
         // 2. Tukar status perlawanan kepada ACTIVE dalam senarai matches
-        dbRef.child("matches").child(match.getMatchId()).child("status").setValue("ACTIVE");
+        dbRef.child("jadual_tanding").child(match.getMatchId()).child("status").setValue("ACTIVE");
 
         // 3. Hantar paket data lengkap ke active_arenas/{selectedArena} untuk dibaca oleh 5 Activity lain
         Map<String, Object> activePayload = new HashMap<>();
@@ -228,7 +258,7 @@ public class TandingArenaActivity extends AppCompatActivity {
      * Menghantar data melalui Intent/Broadcast sebagai sokongan tambahan jika menggunakan modul lokal
      */
     private void broadcastDataViaIntent(ModelMatch match) {
-        Intent intent = new Intent("com.example.silatscoring.MATCH_DISPATCHED");
+        Intent intent = new Intent("com.example.newscoringsystem.MATCH_DISPATCHED");
         intent.putExtra("ARENA", selectedArena);
         intent.putExtra("MATCH_ID", match.getMatchId());
         intent.putExtra("MATCH_NUMBER", match.getMatchNumber());
