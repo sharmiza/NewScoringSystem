@@ -256,6 +256,10 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
             TandingPenentuWinnerActivity dialog = TandingPenentuWinnerActivity.newInstance(
                     skorMerah, skorBiru, namaMerah, namaBiru
             );
+
+            // [DITAMBAH] Hantar maklumat arena
+            dialog.requireArguments().putString("EXTRA_ARENA", currentArena);
+
             dialog.show(getSupportFragmentManager(), "PenentuanPemenangDialog");
         });
 

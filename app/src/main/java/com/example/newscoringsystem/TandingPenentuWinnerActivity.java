@@ -30,6 +30,7 @@ public class TandingPenentuWinnerActivity extends DialogFragment {
     private int skorBiru = 0;
     private String namaMerah = "Pesilat Merah";
     private String namaBiru = "Pesilat Biru";
+    private String currentArena;
 
     private String selectedWinnerCorner = "SERI"; // "RED", "BLUE", atau "SERI"
     private String selectedWinType = "MENANG ANGKA";
@@ -61,6 +62,7 @@ public class TandingPenentuWinnerActivity extends DialogFragment {
             skorBiru = getArguments().getInt("BLUE_SCORE", 0);
             namaMerah = getArguments().getString("RED_NAME", "Pesilat Merah");
             namaBiru = getArguments().getString("BLUE_NAME", "Pesilat Biru");
+            currentArena = getArguments().getString("EXTRA_ARENA");
         }
 
         // Bind Views
@@ -193,12 +195,17 @@ public class TandingPenentuWinnerActivity extends DialogFragment {
     }
 
     private void simpanKeputusanKeFirebase() {
-        if ("SERI".equals(selectedWinnerCorner)) {
-            Toast.makeText(getContext(), "Sila klik kotak Sudut Merah atau Sudut Biru sebagai pemenang!", Toast.LENGTH_SHORT).show();
+        if (currentArena == null || currentArena.trim().isEmpty()) {
+            Toast.makeText(getContext(),
+                    "Maklumat arena tidak dijumpai!",
+                    Toast.LENGTH_SHORT).show();
             return;
         }
 
-        DatabaseReference mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("active_arenas");
+        DatabaseReference mMatchRef = FirebaseDatabase
+                .getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/")
+                .getReference("active_arenas")
+                .child(currentArena);
 
         Map<String, Object> keputusanData = new HashMap<>();
         keputusanData.put("pemenangSudut", selectedWinnerCorner);
