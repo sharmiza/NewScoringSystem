@@ -46,7 +46,7 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
     private int redTidakSahCount = 0;
     private int blueTidakSahCount = 0;
 
-    private TextView tvNamaMerah, tvNamaBiru, tvKontijenMerah, tvKontijenBiru, tvNoPartai, tvArenaDewan;
+    private TextView tvNamaMerah, tvNamaBiru, tvKontinjenMerah, tvKontinjenBiru, tvNoPartai, tvArenaDewan;
     private String currentMatchId = "";
     private String currentArena = "ARENA A";
 
@@ -65,7 +65,7 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
                 .getReference();
 
         // Sambung ke nod arena dinamik (contoh: arenas/ARENA A, arenas/ARENA B, arenas/ARENA C)
-        mMatchRef = mRootRef.child("arenas").child(currentArena);
+        mMatchRef = mRootRef.child("active_arenas").child(currentArena);
 
         bindViews();
         setupListeners();
@@ -120,8 +120,8 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
         // Maklumat Perlawanan / Atlet / Kontijen / Giliran / Arena (jika wujud dalam layout)
         tvNamaMerah = findViewById(R.id.tvNamaMerah);
         tvNamaBiru = findViewById(R.id.tvNamaBiru);
-        tvKontijenMerah = findViewById(R.id.tvKontinjenMerah);
-        tvKontijenBiru = findViewById(R.id.tvKontingenBiru);
+        tvKontinjenMerah = findViewById(R.id.tvKontinjenMerah);
+        tvKontinjenBiru = findViewById(R.id.tvKontinjenBiru);
         tvNoPartai = findViewById(R.id.tvNoPerlawanan);
         tvArenaDewan = findViewById(R.id.tvArenaBadge);
 
@@ -382,11 +382,11 @@ public class TandingDewanJuriActivity extends AppCompatActivity {
                 if (blueName != null && tvNamaBiru != null) {
                     tvNamaBiru.setText(blueName);
                 }
-                if (redContingent != null && tvKontijenMerah != null) {
-                    tvKontijenMerah.setText(redContingent);
+                if (redContingent != null && tvKontinjenMerah != null) {
+                    tvKontinjenMerah.setText(redContingent);
                 }
-                if (blueContingent != null && tvKontijenBiru != null) {
-                    tvKontijenBiru.setText(blueContingent);
+                if (blueContingent != null && tvKontinjenBiru != null) {
+                    tvKontinjenBiru.setText(blueContingent);
                 }
                 if (matchNo != null && tvNoPartai != null) {
                     tvNoPartai.setText("NO. " + matchNo);

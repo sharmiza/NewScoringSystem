@@ -11,6 +11,10 @@ import com.google.android.material.button.MaterialButton;
 // [DITAMBAH] Import Firebase Realtime Database
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import androidx.annotation.NonNull;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
 
 public class TandingTimerActivity extends AppCompatActivity {
 
@@ -18,6 +22,14 @@ public class TandingTimerActivity extends AppCompatActivity {
     private MaterialButton btnStartPause, btnReset;
     private MaterialButton btnRound1, btnRound2, btnRound3;
     private MaterialButton btnDuration100, btnDuration130, btnDuration200;
+
+    // Maklumat perlawanan aktif
+    private TextView tvRedFighterName, tvBlueFighterName;
+    private TextView tvRedContingent, tvBlueContingent;
+    private TextView tvMatchNumber;
+
+    private String selectedArena = "ARENA A";
+    private ValueEventListener matchInfoListener;
 
     // Timer control variables
     private CountDownTimer countDownTimer;
@@ -41,13 +53,28 @@ public class TandingTimerActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tandingtimer);
 
-        // [DITAMBAH] Sambung ke "match_semasa"
-        // (Masukkan URL database anda dalam getInstance("URL") jika guna server Singapore)
-        mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("match_semasa");
+        // Ambil arena yang dipilih
+        String arenaDariIntent = getIntent().getStringExtra("EXTRA_ARENA");
+
+        if (arenaDariIntent != null && !arenaDariIntent.trim().isEmpty()) {
+            selectedArena = arenaDariIntent.trim();
+        }
+
+        // Sambung ke Firebase mengikut arena
+        mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("active_arenas").child(selectedArena);
 
         // Bind Views
         tvTimerCountdown = findViewById(R.id.tvTimerCountdown);
         tvActiveRoundBadge = findViewById(R.id.tvActiveRoundBadge);
+
+        // Bind maklumat atlet dan perlawanan
+        tvRedFighterName = findViewById(R.id.tvRedFighterName);
+        tvBlueFighterName = findViewById(R.id.tvBlueFighterName);
+
+        tvRedContingent = findViewById(R.id.tvRedContingent);
+        tvBlueContingent = findViewById(R.id.tvBlueContingent);
+
+        tvMatchNumber = findViewById(R.id.tvMatchNumber);
 
         btnStartPause = findViewById(R.id.btnStartPause);
         btnReset = findViewById(R.id.btnReset);
@@ -83,7 +110,64 @@ public class TandingTimerActivity extends AppCompatActivity {
         btnDuration200.setOnClickListener(v -> setDuration(120000, btnDuration200));  // 2 Min
 
         updateTimerDisplay();
-        broadcastTimerToScoreboard(formatTime(timeRemainingMillis)); // [DITAMBAH] Selaraskan masa awal
+        listenToMatchInfo(); // [DITAMBAH] Selaraskan masa awal
+    }
+
+    private void listenToMatchInfo() {
+
+        matchInfoListener = new ValueEventListener() {
+
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+
+                String matchNo = snapshot.child("matchNumber")
+                        .getValue(String.class);
+
+                String redName = snapshot.child("redName")
+                        .getValue(String.class);
+
+                String redContingent = snapshot.child("redContingent")
+                        .getValue(String.class);
+
+                String blueName = snapshot.child("blueName")
+                        .getValue(String.class);
+
+                String blueContingent = snapshot.child("blueContingent")
+                        .getValue(String.class);
+
+                tvMatchNumber.setText(
+                        selectedArena + " • NO. PERLAWANAN: " +
+                                (matchNo != null ? matchNo : "-")
+                );
+
+                tvRedFighterName.setText(
+                        redName != null ? redName : "Pesilat Merah"
+                );
+
+                tvRedContingent.setText(
+                        redContingent != null ? redContingent : "-"
+                );
+
+                tvBlueFighterName.setText(
+                        blueName != null ? blueName : "Pesilat Biru"
+                );
+
+                tvBlueContingent.setText(
+                        blueContingent != null ? blueContingent : "-"
+                );
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(
+                        TandingTimerActivity.this,
+                        "Gagal mendapatkan maklumat perlawanan",
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
+        };
+
+        mMatchRef.addValueEventListener(matchInfoListener);
     }
 
     private void startTimer() {
@@ -205,8 +289,13 @@ public class TandingTimerActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
         if (countDownTimer != null) {
             countDownTimer.cancel();
+        }
+
+        if (mMatchRef != null && matchInfoListener != null) {
+            mMatchRef.removeEventListener(matchInfoListener);
         }
     }
 }

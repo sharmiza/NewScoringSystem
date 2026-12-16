@@ -49,7 +49,7 @@ public class TandingDisplayScoreActivity extends AppCompatActivity {
         }
 
         mRootRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference();
-        mMatchRef = mRootRef.child("arenas").child(selectedArena);
+        mMatchRef = mRootRef.child("active_arenas").child(selectedArena);
 
         // Bind Views (KEKAL SAMA)
         tvRedScore = findViewById(R.id.tvRedScore);

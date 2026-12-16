@@ -198,7 +198,7 @@ public class TandingPenentuWinnerActivity extends DialogFragment {
             return;
         }
 
-        DatabaseReference mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("match_semasa");
+        DatabaseReference mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("active_arenas");
 
         Map<String, Object> keputusanData = new HashMap<>();
         keputusanData.put("pemenangSudut", selectedWinnerCorner);

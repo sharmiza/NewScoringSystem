@@ -7,6 +7,17 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <TextView
+        android:id="@+id/tvMatchNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:text="TIADA PERLAWANAN AKTIF"
+        android:textColor="#F59E0B"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
     <!-- Top Competitor Cards Header -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -46,6 +57,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvRedFighterName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Pesilat Merah"
@@ -54,6 +66,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvRedContingent"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="(Tiada Kontinjen)"
@@ -107,6 +120,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvBlueFighterName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Pesilat Biru"
@@ -115,6 +129,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvBlueContingent"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="(Tiada Kontinjen)"

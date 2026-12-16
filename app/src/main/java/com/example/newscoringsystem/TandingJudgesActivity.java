@@ -66,7 +66,7 @@ public class TandingJudgesActivity extends AppCompatActivity {
         mRootRef = FirebaseDatabase
                 .getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/")
                 .getReference();
-        mMatchRef = mRootRef.child("arenas").child(selectedArena);
+        mMatchRef = mRootRef.child("active_arenas").child(selectedArena);
 
         tvScoreStatus = findViewById(R.id.tvScoreStatus);
         btnRedPunch = findViewById(R.id.btnRedPunch);
