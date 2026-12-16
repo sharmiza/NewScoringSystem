@@ -14,6 +14,7 @@ public class TandingActivity extends AppCompatActivity {
 
     private MaterialButton btnBack, btnTukarArena;
     private MaterialCardView cardKetua, cardDewanJuri, cardJuriTanding, cardMonitor, cardTimer;
+    private String selectedArena = "ARENA A";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,16 +33,19 @@ public class TandingActivity extends AppCompatActivity {
 
         // Top Navigation
         btnBack.setOnClickListener(v -> finish());
-        btnTukarArena.setOnClickListener(v -> Toast.makeText(this, "Tukar Arena Dipilih", Toast.LENGTH_SHORT).show());
+        btnTukarArena.setText(selectedArena);
+        btnTukarArena.setOnClickListener(v -> tunjukDialogPilihArena());
 
         // Card Clicks
         cardKetua.setOnClickListener(v -> {
             Intent intent = new Intent(TandingActivity.this, TandingKetuaPertandinganActivity.class);
+            intent.putExtra("EXTRA_ARENA", selectedArena);
             startActivity(intent);
         });
 
         cardDewanJuri.setOnClickListener(v -> {
             Intent intent = new Intent(TandingActivity.this, TandingDewanJuriActivity.class);
+            intent.putExtra("EXTRA_ARENA", selectedArena);
             startActivity(intent);
         });
 
@@ -50,12 +54,40 @@ public class TandingActivity extends AppCompatActivity {
 
         cardMonitor.setOnClickListener(v -> {
             Intent intent = new Intent(TandingActivity.this, TandingDisplayScoreActivity.class);
+            intent.putExtra("EXTRA_ARENA", selectedArena);
             startActivity(intent);
         });
         cardTimer.setOnClickListener(v -> {
             Intent intent = new Intent(TandingActivity.this, TandingTimerActivity.class);
+            intent.putExtra("EXTRA_ARENA", selectedArena);
             startActivity(intent);
         });
+    }
+
+    // [DITAMBAH] Dialog pemilihan arena
+    private void tunjukDialogPilihArena() {
+
+        final String[] senaraiArena = {"ARENA A", "ARENA B"};
+
+        new AlertDialog.Builder(this)
+                .setTitle("Pilih Arena")
+                .setSingleChoiceItems(
+                        senaraiArena,
+                        selectedArena.equals("ARENA A") ? 0 : 1,
+                        (dialog, which) -> {
+
+                            selectedArena = senaraiArena[which];
+
+                            btnTukarArena.setText(selectedArena);
+
+                            Toast.makeText(this,
+                                    selectedArena + " dipilih",
+                                    Toast.LENGTH_SHORT).show();
+
+                            dialog.dismiss();
+                        })
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
     // [DITAMBAH] Pop-up dialog untuk memilih Juri 1 hingga Juri 5
@@ -70,6 +102,7 @@ public class TandingActivity extends AppCompatActivity {
 
             Intent intent = new Intent(TandingActivity.this, TandingJudgesActivity.class);
             intent.putExtra("JUDGE_ID", idDipilih);
+            intent.putExtra("EXTRA_ARENA", selectedArena);
             startActivity(intent);
         });
 

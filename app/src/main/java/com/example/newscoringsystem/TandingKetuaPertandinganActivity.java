@@ -42,6 +42,7 @@ public class TandingKetuaPertandinganActivity extends AppCompatActivity {
     private LinearLayout rowBlueJ4, rowBlueJ5;
 
     private DatabaseReference mMatchRef;
+    private String currentArena = "ARENA A";
     private int selectedRoundFilter = 0; // 0 = Semua, 1 = B1, 2 = B2, 3 = B3
     private int activeRound = 1;
 
@@ -74,7 +75,15 @@ public class TandingKetuaPertandinganActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tandingketuapertandingan);
 
-        mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("match_semasa");
+        String arenaDariIntent = getIntent().getStringExtra("EXTRA_ARENA");
+
+        if (arenaDariIntent != null && !arenaDariIntent.trim().isEmpty()) {
+            currentArena = arenaDariIntent.trim();
+        }
+
+        // [DIUBAH] Sambungan Firebase mengikut arena
+        mMatchRef = FirebaseDatabase.getInstance("https://newscoringsystem-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("active_arenas").child(currentArena);
+
         bindViews();
         setupFilterButtons();
         listenToRealTimeData();
